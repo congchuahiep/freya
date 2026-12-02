@@ -28,29 +28,25 @@ pub fn map_winit_modifiers(modifiers: winit::keyboard::ModifiersState) -> Modifi
     mapped
 }
 
-pub fn map_winit_key(key: &winit::keyboard::Key) -> Key {
-    match key {
+pub fn map_winit_key(event: &winit::event::KeyEvent) -> Key {
+    let key = match &event.logical_key {
         winit::keyboard::Key::Character(character) => Key::Character(character.to_string()),
         winit::keyboard::Key::Unidentified(winit::keyboard::NativeKey::Xkb(0xFE50))
         | winit::keyboard::Key::Dead(Some('`')) => Key::Character("`".to_string()),
         winit::keyboard::Key::Named(key) => Key::Named(*key),
         winit::keyboard::Key::Dead(_) => Key::Named(keyboard_types::NamedKey::Dead),
         _ => Key::Named(keyboard_types::NamedKey::Unidentified),
-    }
-}
+    };
 
-pub fn map_winit_key_event(
-    state: winit::event::ElementState,
-    logical_key: &winit::keyboard::Key,
-    text: Option<&str>,
-) -> Key {
-    let key = map_winit_key(logical_key);
-
-    match text {
+    match event.text.as_deref() {
+        // Send nonempty text as a character only on unidentified key presses.
+        // Exclude a lone space and any text containing carriage returns or line feeds.
         Some(text)
-            if state.is_pressed()
+            if event.state.is_pressed()
+                && key == Key::Named(keyboard_types::NamedKey::Unidentified)
                 && !text.is_empty()
-                && key == Key::Named(keyboard_types::NamedKey::Unidentified) =>
+                && text != " "
+                && !text.contains(['\r', '\n']) =>
         {
             Key::Character(text.to_string())
         }
