@@ -1280,7 +1280,11 @@ impl WinitRenderer {
                         ElementState::Pressed => KeyboardEventName::KeyDown,
                         ElementState::Released => KeyboardEventName::KeyUp,
                     };
-                    let key = winit_mappings::map_winit_key(&event.logical_key);
+                    let key = winit_mappings::map_winit_key_event(
+                        event.state,
+                        &event.logical_key,
+                        event.text.as_deref(),
+                    );
                     let code = event.physical_key.into();
                     let modifiers = winit_mappings::map_winit_modifiers(app.modifiers_state);
 

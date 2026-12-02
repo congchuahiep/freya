@@ -39,6 +39,25 @@ pub fn map_winit_key(key: &winit::keyboard::Key) -> Key {
     }
 }
 
+pub fn map_winit_key_event(
+    state: winit::event::ElementState,
+    logical_key: &winit::keyboard::Key,
+    text: Option<&str>,
+) -> Key {
+    let key = map_winit_key(logical_key);
+
+    match text {
+        Some(text)
+            if state.is_pressed()
+                && !text.is_empty()
+                && key == Key::Named(keyboard_types::NamedKey::Unidentified) =>
+        {
+            Key::Character(text.to_string())
+        }
+        _ => key,
+    }
+}
+
 pub fn map_winit_touch_phase(event: winit::event::TouchPhase) -> TouchPhase {
     match event {
         winit::event::TouchPhase::Started => TouchPhase::Started,
